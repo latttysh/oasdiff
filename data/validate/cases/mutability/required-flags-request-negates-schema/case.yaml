@@ -2,6 +2,6 @@ description: The request uses the schema only under not, which does not require 
 findings:
     - id: required-write-only-property-in-response
       level: warning
-      text: writeOnly property "input" is required in a response. Use separate request and response schemas or remove the property from required
+      text: writeOnly property `input` is required in a response. Use separate request and response schemas or remove the property from required
       section: /components/schemas/Pet/properties/input
       location: "32:11"

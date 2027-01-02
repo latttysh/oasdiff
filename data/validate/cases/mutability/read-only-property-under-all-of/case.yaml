@@ -2,6 +2,6 @@ description: A readOnly property declared in an allOf branch of a schema that on
 findings:
     - id: read-only-property-only-in-requests
       level: warning
-      text: readOnly property "id" is only reachable from the request side, where a readOnly property never appears; either the flag or the schema's usage is wrong
+      text: readOnly property `id` is only reachable from the request side, where a readOnly property never appears; either the flag or the schema's usage is wrong
       section: /paths/~1items/post/requestBody/content/application~1json/schema/allOf/0/properties/id
       location: "15:23"

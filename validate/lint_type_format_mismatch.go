@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
+	"github.com/oasdiff/oasdiff/internal/fingerprint"
 	"github.com/oasdiff/oasdiff/internal/nullability"
 )
 
@@ -111,7 +111,7 @@ func newTypeFormatMismatchFinding(s *openapi3.Schema, section, owner, source str
 	line, column := schemaFieldLocation(s, "format")
 	f := formatters.Finding{
 		Id: TypeFormatMismatchID,
-		Text: fmt.Sprintf("format %q is defined for type %q, not %q, so it is ignored",
+		Text: fmt.Sprintf("format `%s` is defined for type `%s`, not `%s`, so it is ignored",
 			s.Format, owner, declared),
 		Level:   RuleLevel(TypeFormatMismatchID),
 		Section: section,
@@ -121,6 +121,6 @@ func newTypeFormatMismatchFinding(s *openapi3.Schema, section, owner, source str
 			Column: column,
 		},
 	}
-	f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, []any{s.Format, declared})
+	f.Fingerprint = fingerprint.Of(f.Id, "", section, []any{s.Format, declared})
 	return f
 }

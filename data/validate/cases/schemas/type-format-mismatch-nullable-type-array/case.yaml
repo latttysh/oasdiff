@@ -2,6 +2,6 @@ description: A type array with null is compared by its other type. A string form
 findings:
     - id: type-format-mismatch
       level: warning
-      text: format "uuid" is defined for type "string", not "integer", so it is ignored
+      text: format `uuid` is defined for type `string`, not `integer`, so it is ignored
       section: /components/schemas/Thing/properties/bad
       location: "17:11"

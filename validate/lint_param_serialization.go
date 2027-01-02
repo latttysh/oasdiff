@@ -5,8 +5,8 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
+	"github.com/oasdiff/oasdiff/internal/fingerprint"
 )
 
 // AmbiguousParameterSerializationID flags a parameter whose schema type union
@@ -68,7 +68,7 @@ func newAmbiguousParamFinding(p *openapi3.Parameter, section string, types []str
 	line, column := paramTypeLocation(p)
 	f := formatters.Finding{
 		Id:      AmbiguousParameterSerializationID,
-		Text:    fmt.Sprintf("parameter %q mixes a structured type with a scalar (%s): its serialization is ambiguous", p.Name, strings.Join(types, ", ")),
+		Text:    fmt.Sprintf("parameter `%s` mixes a structured type with a scalar (%s): its serialization is ambiguous", p.Name, strings.Join(types, ", ")),
 		Level:   RuleLevel(AmbiguousParameterSerializationID),
 		Section: section,
 		Source: formatters.Source{
@@ -81,6 +81,6 @@ func newAmbiguousParamFinding(p *openapi3.Parameter, section string, types []str
 	for i, t := range types {
 		args[i] = t
 	}
-	f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, args)
+	f.Fingerprint = fingerprint.Of(f.Id, "", section, args)
 	return f
 }

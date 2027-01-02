@@ -2,6 +2,6 @@ description: The response uses the schema only as an if condition, which does no
 findings:
     - id: required-read-only-property-in-request
       level: warning
-      text: readOnly property "id" is required in a request. Use separate request and response schemas or remove the property from required
+      text: readOnly property `id` is required in a request. Use separate request and response schemas or remove the property from required
       section: /components/schemas/Pet/properties/id
       location: "29:11"

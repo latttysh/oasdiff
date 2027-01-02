@@ -2,6 +2,6 @@ description: Two operations refer to a component parameter whose type is array o
 findings:
     - id: ambiguous-parameter-serialization
       level: warning
-      text: 'parameter "token" mixes a structured type with a scalar (array, integer): its serialization is ambiguous'
+      text: 'parameter `token` mixes a structured type with a scalar (array, integer): its serialization is ambiguous'
       section: /components/parameters/Token
       location: "22:9"

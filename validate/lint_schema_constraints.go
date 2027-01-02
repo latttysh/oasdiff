@@ -6,6 +6,7 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
+	"github.com/oasdiff/oasdiff/internal/fingerprint"
 )
 
 // Schema-constraint coherence lints: a single schema whose own keywords
@@ -104,7 +105,7 @@ func schemaConstraintFindings(s *openapi3.Schema, section, source string) format
 	}
 	if s.Const != nil && len(s.Enum) > 0 && !enumContains(s.Enum, s.Const) {
 		add(ConstNotInEnumID, "const",
-			fmt.Sprintf("const %s is not one of the enum values, so no value can validate", displayEnum(s.Const)), displayEnum(s.Const))
+			fmt.Sprintf("const `%s` is not one of the enum values, so no value can validate", displayEnum(s.Const)), displayEnum(s.Const))
 	}
 
 	// additionalProperties as a schema allows an undeclared property that
@@ -114,7 +115,7 @@ func schemaConstraintFindings(s *openapi3.Schema, section, source string) format
 		for _, name := range s.Required {
 			if s.Properties[name] == nil {
 				add(RequiredPropertyForbiddenID, "required",
-					fmt.Sprintf("required property %s is not declared in properties, and additionalProperties is false, so no object can validate", name), name)
+					fmt.Sprintf("required property `%s` is not declared in properties, and additionalProperties is false, so no object can validate", name), name)
 			}
 		}
 	}
@@ -147,6 +148,6 @@ func newSchemaConstraintFinding(s *openapi3.Schema, id string, level checker.Lev
 			Column: column,
 		},
 	}
-	f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, args)
+	f.Fingerprint = fingerprint.Of(f.Id, "", section, args)
 	return f
 }

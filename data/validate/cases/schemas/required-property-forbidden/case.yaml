@@ -2,6 +2,6 @@ description: A schema requires two properties and forbids additional ones. One i
 findings:
     - id: required-property-forbidden
       level: warning
-      text: required property parts is not declared in properties, and additionalProperties is false, so no object can validate
+      text: required property `parts` is not declared in properties, and additionalProperties is false, so no object can validate
       section: /components/schemas/Thing
       location: "19:7"

@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
+	"github.com/oasdiff/oasdiff/internal/fingerprint"
 )
 
 // ReadOnlyOnlyInRequestsID flags a readOnly property whose schema is
@@ -90,13 +90,13 @@ func (lint mutabilityLint) oneSided(name, section string, property *openapi3.Sch
 	if property.ReadOnly && lint.request[property] != 0 && lint.response[property] == 0 {
 		return newMutabilityReachabilityFinding(
 			ReadOnlyOnlyInRequestsID,
-			fmt.Sprintf("readOnly property %q is only reachable from the request side, where a readOnly property never appears; either the flag or the schema's usage is wrong", name),
+			fmt.Sprintf("readOnly property `%s` is only reachable from the request side, where a readOnly property never appears; either the flag or the schema's usage is wrong", name),
 			section, name, property, "readOnly", lint.source), true
 	}
 	if property.WriteOnly && lint.response[property] != 0 && lint.request[property] == 0 {
 		return newMutabilityReachabilityFinding(
 			WriteOnlyOnlyInResponsesID,
-			fmt.Sprintf("writeOnly property %q is only reachable from the response side, where a writeOnly property never appears; either the flag or the schema's usage is wrong", name),
+			fmt.Sprintf("writeOnly property `%s` is only reachable from the response side, where a writeOnly property never appears; either the flag or the schema's usage is wrong", name),
 			section, name, property, "writeOnly", lint.source), true
 	}
 	return formatters.Finding{}, false
@@ -115,7 +115,7 @@ func (lint mutabilityLint) requiredWhereAbsent(jsonPointer string, object *opena
 			}
 			findings = append(findings, newMutabilityReachabilityFinding(
 				RequiredReadOnlyInRequestID,
-				fmt.Sprintf("readOnly property %q is required in a request. Use separate request and response schemas or remove the property from required", name),
+				fmt.Sprintf("readOnly property `%s` is required in a request. Use separate request and response schemas or remove the property from required", name),
 				jsonPointer+"/properties/"+name, name, property, "readOnly", lint.source))
 		}
 	}
@@ -127,7 +127,7 @@ func (lint mutabilityLint) requiredWhereAbsent(jsonPointer string, object *opena
 			}
 			findings = append(findings, newMutabilityReachabilityFinding(
 				RequiredWriteOnlyInResponseID,
-				fmt.Sprintf("writeOnly property %q is required in a response. Use separate request and response schemas or remove the property from required", name),
+				fmt.Sprintf("writeOnly property `%s` is required in a response. Use separate request and response schemas or remove the property from required", name),
 				jsonPointer+"/properties/"+name, name, property, "writeOnly", lint.source))
 		}
 	}
@@ -274,6 +274,6 @@ func newMutabilityReachabilityFinding(id, text, section, name string, prop *open
 			Column: column,
 		},
 	}
-	f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, []any{name})
+	f.Fingerprint = fingerprint.Of(f.Id, "", section, []any{name})
 	return f
 }

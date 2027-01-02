@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
+	"github.com/oasdiff/oasdiff/internal/fingerprint"
 )
 
 // RequiredWithDefaultID flags a required parameter or property that also
@@ -29,7 +29,7 @@ func lintRequiredWithDefault(spec *openapi3.T, source string) formatters.Finding
 		if p.Required && p.Schema != nil && p.Schema.Value != nil && p.Schema.Value.Default != nil {
 			line, column := schemaFieldLocation(p.Schema.Value, "default")
 			findings = append(findings, newRequiredWithDefaultFinding(
-				fmt.Sprintf("required parameter %q has a default value, which is never used because a required parameter must always be sent", p.Name),
+				fmt.Sprintf("required parameter `%s` has a default value, which is never used because a required parameter must always be sent", p.Name),
 				jsonPointer, p.Name, line, column, source))
 		}
 		return nil
@@ -42,7 +42,7 @@ func lintRequiredWithDefault(spec *openapi3.T, source string) formatters.Finding
 		for name, property := range requiredDeclarations(ref.Value, hasDefault) {
 			line, column := schemaFieldLocation(property, "default")
 			findings = append(findings, newRequiredWithDefaultFinding(
-				fmt.Sprintf("required property %q has a default value, which is never used because a required property must always be present", name),
+				fmt.Sprintf("required property `%s` has a default value, which is never used because a required property must always be present", name),
 				jsonPointer+"/properties/"+name, name, line, column, source))
 		}
 		return nil
@@ -63,6 +63,6 @@ func newRequiredWithDefaultFinding(text, section, name string, line, column int,
 			Column: column,
 		},
 	}
-	f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, []any{name})
+	f.Fingerprint = fingerprint.Of(f.Id, "", section, []any{name})
 	return f
 }

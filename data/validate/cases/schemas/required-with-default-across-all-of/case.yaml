@@ -2,6 +2,6 @@ description: One allOf branch declares a property with a default and another req
 findings:
     - id: required-with-default
       level: warning
-      text: required property "size" has a default value, which is never used because a required property must always be present
+      text: required property `size` has a default value, which is never used because a required property must always be present
       section: /components/schemas/Item/properties/size
       location: "11:11"

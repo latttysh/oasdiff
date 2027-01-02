@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
+	"github.com/oasdiff/oasdiff/internal/fingerprint"
 )
 
 // DuplicateEnumValueID flags an enum array that contains the same value more
@@ -38,7 +38,7 @@ func lintDuplicateEnums(spec *openapi3.T, source string) formatters.Findings {
 func newDuplicateEnumFinding(s *openapi3.Schema, section string, dups []string, source string) formatters.Finding {
 	quoted := make([]string, len(dups))
 	for i, d := range dups {
-		quoted[i] = fmt.Sprintf("%q", d)
+		quoted[i] = fmt.Sprintf("`%s`", d)
 	}
 	line, column := schemaFieldLocation(s, "enum")
 	f := formatters.Finding{
@@ -56,7 +56,7 @@ func newDuplicateEnumFinding(s *openapi3.Schema, section string, dups []string, 
 	for i, d := range dups {
 		args[i] = d
 	}
-	f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, args)
+	f.Fingerprint = fingerprint.Of(f.Id, "", section, args)
 	return f
 }
 

@@ -32,6 +32,6 @@ findings:
       location: "14:25"
     - id: const-not-in-enum
       level: warning
-      text: const z is not one of the enum values, so no value can validate
+      text: const `z` is not one of the enum values, so no value can validate
       section: /components/schemas/ConstOutsideEnum
       location: "15:53"
